@@ -1,0 +1,619 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect, useRef } from "react";
+import heroImg from "@/assets/hero.jpg";
+import unitPaviliun from "@/assets/gallery-5.jpg";
+import unitCoffee from "@/assets/gallery-6.jpg";
+import unitRoastery from "@/assets/gallery-2.jpg";
+import exp1 from "@/assets/dish-1.jpg";
+import exp2 from "@/assets/dish-3.jpg";
+import exp3 from "@/assets/gallery-4.jpg";
+import g1 from "@/assets/gallery-1.jpg";
+import g2 from "@/assets/gallery-2.jpg";
+import g3 from "@/assets/gallery-3.jpg";
+import g4 from "@/assets/gallery-4.jpg";
+import g5 from "@/assets/gallery-5.jpg";
+import g6 from "@/assets/gallery-6.jpg";
+
+export const Route = createFileRoute("/")({
+  component: CindePage,
+});
+
+/* ============================================================
+   DATA TERVERIFIKASI
+   Hanya Cinde Paviliun yang datanya sudah dikonfirmasi.
+   Unit lain menunggu konten resmi dari klien.
+   ============================================================ */
+const CINDE = {
+  brand: "Cinde",
+  city: "Bandung",
+  descriptor: "Kelompok usaha hospitality asal Bandung",
+  waDisplay: "+62 811-2193-636",
+  waNumber: "628112193636",
+  email: "PENDING CLIENT CONTENT",
+  instagram: "https://instagram.com/cindepaviliun",
+  instagramHandle: "@cindepaviliun",
+};
+
+type Unit = {
+  id: string;
+  name: string;
+  kicker: string;
+  short: string;
+  long: string;
+  offering: string;
+  cta: { label: string; href: string; external?: boolean };
+  image: string;
+  imageNote: string;
+  verified: boolean;
+  meta: { label: string; value: string }[];
+};
+
+const UNITS: Unit[] = [
+  {
+    id: "paviliun",
+    name: "Cinde Paviliun",
+    kicker: "Kafe & Restoran Keluarga",
+    short: "Ruang berkumpul keluarga dengan cita rasa Indonesia modern.",
+    long:
+      "Kafe & restoran keluarga di Jl. Pahlawan 58, Bandung. Sajian Indonesia yang dikenal seluruh generasi, suasana hangat, dan meja yang cukup untuk berbagi cerita.",
+    offering: "Nasi Bakar Cinde · Ikan Bakar Sambal · Sate & Bakaran",
+    cta: { label: "Reservasi Meja", href: "#kontak" },
+    image: heroImg,
+    imageNote: "CONTOH — foto interior paviliun",
+    verified: true,
+    meta: [
+      { label: "Lokasi", value: "Jl. Pahlawan 58, Bandung" },
+      { label: "Jam", value: "Setiap hari · 10.00–22.00 WIB" },
+      { label: "Rating", value: "4,6 ★ · 2.875 ulasan Google" },
+    ],
+  },
+  {
+    id: "coffee-roastery",
+    name: "Cinde Coffee Roastery",
+    kicker: "Kedai & Sangrai Kopi",
+    short: "Kedai kopi dengan biji sangrai sendiri untuk pencinta specialty.",
+    long: "PENDING CLIENT CONTENT — deskripsi resmi, konsep kedai, jenis biji unggulan, dan filosofi sangrai menunggu konfirmasi manajemen.",
+    offering: "Single origin · Espresso based · Manual brew",
+    cta: { label: "Info Kedai", href: "#kontak" },
+    image: unitCoffee,
+    imageNote: "CONTOH — foto suasana kedai kopi",
+    verified: false,
+    meta: [
+      { label: "Lokasi", value: "PENDING CLIENT CONTENT" },
+      { label: "Jam", value: "PENDING CLIENT CONTENT" },
+      { label: "Kanal", value: "PENDING CLIENT CONTENT" },
+    ],
+  },
+  {
+    id: "roastery",
+    name: "Cinde Roastery",
+    kicker: "Sangrai & Distribusi Biji Kopi",
+    short: "Unit sangrai untuk kedai, kantor, dan pelanggan grosir.",
+    long: "PENDING CLIENT CONTENT — cakupan layanan roastery, kapasitas produksi, kemitraan wholesale, dan katalog biji menunggu konfirmasi manajemen.",
+    offering: "Wholesale beans · Private label · Kemitraan kafe",
+    cta: { label: "Kemitraan & Grosir", href: "#kontak" },
+    image: unitRoastery,
+    imageNote: "CONTOH — foto proses sangrai",
+    verified: false,
+    meta: [
+      { label: "Layanan", value: "Wholesale & private label" },
+      { label: "Wilayah", value: "PENDING CLIENT CONTENT" },
+      { label: "Minimum order", value: "PENDING CLIENT CONTENT" },
+    ],
+  },
+];
+
+function CindePage() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Nav />
+      <main id="top">
+        <Hero />
+        <About />
+        <BusinessUnits />
+        <Experiences />
+        <WhyCinde />
+        <Gallery />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+/* -------------------- NAV -------------------- */
+function Nav() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  const links = [
+    ["Tentang", "#tentang"],
+    ["Unit Bisnis", "#unit"],
+    ["Pengalaman", "#pengalaman"],
+    ["Galeri", "#galeri"],
+    ["Kontak", "#kontak"],
+  ];
+  return (
+    <header
+      className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
+        scrolled
+          ? "backdrop-blur-md bg-background/90 border-b border-border/60"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10 h-16 md:h-20 flex items-center justify-between">
+        <a href="#top" className="flex items-baseline gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded" aria-label="Beranda Cinde">
+          <span className={`font-serif text-xl md:text-2xl tracking-wide ${scrolled ? "text-primary" : "text-white"}`}>Cinde</span>
+          <span className={`text-[10px] tracking-[0.3em] uppercase ${scrolled ? "text-muted-foreground" : "text-white/70"}`}>Bandung</span>
+        </a>
+        <nav className="hidden md:flex items-center gap-8" aria-label="Navigasi utama">
+          {links.map(([l, h]) => (
+            <a key={h} href={h} className={`text-sm transition ${scrolled ? "text-foreground/80 hover:text-primary" : "text-white/90 hover:text-accent"}`}>
+              {l}
+            </a>
+          ))}
+        </nav>
+        <div className="hidden md:block">
+          <a href="#unit" className="btn-accent">Jelajahi Unit</a>
+        </div>
+        <button
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          aria-expanded={open}
+          className="md:hidden p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+          onClick={() => setOpen(!open)}
+        >
+          <div className={`w-6 h-[1.5px] mb-1.5 ${scrolled || open ? "bg-foreground" : "bg-white"}`} />
+          <div className={`w-6 h-[1.5px] mb-1.5 ${scrolled || open ? "bg-foreground" : "bg-white"}`} />
+          <div className={`w-4 h-[1.5px] ${scrolled || open ? "bg-foreground" : "bg-white"}`} />
+        </button>
+      </div>
+      {open && (
+        <div className="md:hidden border-t border-border bg-background">
+          <div className="px-6 py-6 flex flex-col gap-4">
+            {links.map(([l, h]) => (
+              <a key={h} href={h} onClick={() => setOpen(false)} className="text-base">{l}</a>
+            ))}
+            <a href="#unit" onClick={() => setOpen(false)} className="btn-accent mt-2">Jelajahi Unit</a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+/* -------------------- HERO -------------------- */
+function Hero() {
+  return (
+    <section className="relative min-h-[100svh] w-full overflow-hidden">
+      <img
+        src={heroImg}
+        alt="Suasana salah satu ruang Cinde di Bandung — CONTOH"
+        className="absolute inset-0 w-full h-full object-cover"
+        width={1920}
+        height={1280}
+        fetchPriority="high"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/85" />
+
+      <div className="relative z-10 mx-auto max-w-[1240px] px-5 lg:px-10 min-h-[100svh] flex flex-col justify-end pb-24 md:pb-28 pt-32">
+        <div className="max-w-3xl fade-up">
+          <div className="flex items-center gap-3 text-white/85 text-xs tracking-[0.3em] uppercase">
+            <span className="rule bg-accent" />
+            <span>Bandung · Sejak lama, untuk generasi berikutnya</span>
+          </div>
+          <h1 className="mt-6 text-white text-[2.4rem] sm:text-6xl md:text-7xl lg:text-[5.2rem] leading-[1.03] font-serif">
+            Keramahan <span className="italic text-accent">Bandung</span>, dirawat dalam setiap ruang.
+          </h1>
+          <p className="mt-6 text-white/85 text-base md:text-lg max-w-xl font-light leading-relaxed">
+            Cinde adalah kelompok usaha hospitality yang menaungi paviliun keluarga, kedai kopi,
+            dan sangrai — tiga ruang berbeda dengan satu semangat keramahan yang sama.
+          </p>
+          <div className="mt-8 md:mt-10 flex flex-wrap gap-3">
+            <a href="#unit" className="btn-accent">Jelajahi Unit Bisnis</a>
+            <a href="#kontak" className="btn-ghost !text-white !border-white/40 hover:!bg-white/10">
+              Reservasi Cinde Paviliun
+            </a>
+          </div>
+        </div>
+
+        <a
+          href="#tentang"
+          aria-label="Gulir ke bagian tentang"
+          className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 text-white/70 text-xs tracking-[0.3em] flex-col items-center gap-3"
+        >
+          <span>GULIR</span>
+          <span className="w-[1px] h-10 bg-white/50" />
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------- ABOUT -------------------- */
+function About() {
+  return (
+    <section id="tentang" className="py-24 md:py-32">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10 grid md:grid-cols-12 gap-10 md:gap-16 items-start">
+        <div className="md:col-span-4">
+          <span className="eyebrow">— Tentang Cinde</span>
+          <h2 className="mt-4 text-4xl md:text-5xl leading-tight">
+            Satu nama, <span className="italic text-accent">beberapa ruang</span>.
+          </h2>
+        </div>
+        <div className="md:col-span-7 md:col-start-6 space-y-5 text-foreground/85 text-base md:text-lg leading-relaxed font-light">
+          <p>
+            Cinde tumbuh di Bandung sebagai kelompok usaha hospitality yang percaya
+            bahwa keramahan adalah warisan — bukan tren. Dari paviliun keluarga hingga
+            kedai kopi dan sangrai, setiap unit dirawat dengan standar rasa,
+            layanan, dan kenyamanan yang sama.
+          </p>
+          <p className="text-muted-foreground text-sm italic">
+            Ringkasan sejarah resmi, jumlah tim, dan pencapaian menunggu konten resmi dari manajemen
+            (<em>PENDING CLIENT CONTENT</em>).
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------- BUSINESS UNITS -------------------- */
+function BusinessUnits() {
+  return (
+    <section id="unit" className="py-24 md:py-32 bg-surface">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14 md:mb-20">
+          <div className="max-w-xl">
+            <span className="eyebrow">— Unit Bisnis</span>
+            <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl leading-tight">
+              Tiga ruang, satu <span className="italic text-accent">semangat</span>.
+            </h2>
+          </div>
+          <p className="text-muted-foreground max-w-sm">
+            Pilih ruang yang paling cocok untuk kebutuhan Anda hari ini —
+            berkumpul, menikmati kopi, atau bermitra untuk kebutuhan grosir.
+          </p>
+        </div>
+
+        <div className="space-y-16 md:space-y-24">
+          {UNITS.map((u, i) => (
+            <UnitRow key={u.id} unit={u} reverse={i % 2 === 1} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function UnitRow({ unit, reverse, index }: { unit: Unit; reverse: boolean; index: number }) {
+  return (
+    <article
+      id={unit.id}
+      className={`grid md:grid-cols-12 gap-8 md:gap-14 items-center ${reverse ? "md:[&>*:first-child]:order-2" : ""}`}
+    >
+      <div className="md:col-span-7">
+        <div className="img-zoom relative rounded-2xl overflow-hidden bg-background aspect-[4/3] md:aspect-[16/11]">
+          <img src={unit.image} alt={unit.imageNote} loading="lazy" className="w-full h-full object-cover" />
+          <span className="absolute bottom-4 left-4 text-white/90 text-[10px] tracking-[0.25em] uppercase bg-black/40 backdrop-blur px-2.5 py-1 rounded-full">
+            {unit.imageNote}
+          </span>
+        </div>
+      </div>
+      <div className="md:col-span-5">
+        <div className="flex items-center gap-3 text-xs tracking-[0.28em] uppercase text-muted-foreground">
+          <span className="font-serif text-accent text-lg leading-none">0{index + 1}</span>
+          <span>{unit.kicker}</span>
+        </div>
+        <h3 className="mt-3 text-3xl md:text-4xl leading-tight">{unit.name}</h3>
+        <p className="mt-4 text-foreground/85 leading-relaxed">{unit.short}</p>
+        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{unit.long}</p>
+
+        <div className="mt-6 text-xs tracking-[0.2em] uppercase text-accent">Sajian utama</div>
+        <p className="mt-1 text-sm">{unit.offering}</p>
+
+        <dl className="mt-6 grid grid-cols-1 gap-2 border-t border-border pt-5">
+          {unit.meta.map((m) => (
+            <div key={m.label} className="flex items-baseline justify-between gap-4 text-sm">
+              <dt className="text-muted-foreground">{m.label}</dt>
+              <dd className={`text-right ${m.value.startsWith("PENDING") ? "text-muted-foreground italic" : "text-foreground"}`}>{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href={unit.cta.href} className="btn-primary">{unit.cta.label}</a>
+          {!unit.verified && (
+            <span className="inline-flex items-center px-3 py-1.5 rounded-full border border-dashed border-border text-[11px] tracking-[0.18em] uppercase text-muted-foreground">
+              Menunggu konten resmi
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* -------------------- EXPERIENCES -------------------- */
+function Experiences() {
+  const items = [
+    { img: exp1, title: "Makan siang keluarga", desc: "Meja panjang, porsi berbagi, dan sajian Indonesia yang akrab di lidah semua generasi.", tag: "Cinde Paviliun" },
+    { img: exp2, title: "Sore ngopi", desc: "Secangkir kopi dari biji yang kami sangrai sendiri, di ruang yang tenang untuk berhenti sejenak.", tag: "Cinde Coffee Roastery" },
+    { img: exp3, title: "Pertemuan & kemitraan", desc: "Ruang untuk pertemuan kecil, arisan, hingga diskusi bisnis kemitraan kopi.", tag: "Lintas unit" },
+  ];
+  return (
+    <section id="pengalaman" className="py-24 md:py-32">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
+          <div className="max-w-xl">
+            <span className="eyebrow">— Pengalaman Pilihan</span>
+            <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl leading-tight">
+              Momen yang paling sering <span className="italic text-accent">dicari tamu</span>.
+            </h2>
+          </div>
+          <p className="text-muted-foreground max-w-sm text-sm">
+            Tiga momen yang bisa Anda rencanakan di salah satu ruang Cinde. Foto adalah CONTOH.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          {items.map((it) => (
+            <article key={it.title} className="group">
+              <div className="img-zoom relative aspect-[4/5] rounded-2xl overflow-hidden bg-surface">
+                <img src={it.img} alt={`${it.title} — CONTOH`} loading="lazy" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <span className="absolute top-4 left-4 bg-background/90 text-foreground px-3 py-1 rounded-full text-[10px] tracking-[0.2em] uppercase font-medium">
+                  {it.tag}
+                </span>
+              </div>
+              <h3 className="mt-5 text-2xl">{it.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{it.desc}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------- WHY CINDE -------------------- */
+function WhyCinde() {
+  const items = [
+    { n: "01", t: "Warisan keramahan Bandung", d: "Standar layanan yang dirawat sejak lama — hangat, tanpa dibuat-buat, dan konsisten di semua unit." },
+    { n: "02", t: "Satu standar rasa", d: "Dari dapur paviliun hingga sangrai kopi, tiap sajian melewati kurasi rasa yang sama." },
+    { n: "03", t: "Ruang untuk beragam kebutuhan", d: "Berkumpul bersama keluarga, bekerja tenang sambil ngopi, atau bermitra untuk kebutuhan wholesale." },
+    { n: "04", t: "Berakar di Bandung", d: "Semua unit beroperasi di Bandung — mudah dituju dan mudah dihubungi langsung tanpa perantara." },
+  ];
+  return (
+    <section className="py-24 md:py-32 bg-primary text-primary-foreground">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10">
+        <div className="max-w-xl mb-14">
+          <span className="eyebrow !text-accent">— Mengapa Cinde</span>
+          <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl leading-tight">
+            Bukan sekadar tempat, <span className="italic text-accent">tapi cara menerima tamu</span>.
+          </h2>
+        </div>
+        <div className="grid md:grid-cols-2 gap-x-16 gap-y-10">
+          {items.map((i) => (
+            <div key={i.n} className="border-t border-primary-foreground/20 pt-6">
+              <div className="flex items-baseline gap-4">
+                <span className="font-serif text-accent text-2xl">{i.n}</span>
+                <h3 className="text-2xl">{i.t}</h3>
+              </div>
+              <p className="mt-3 text-primary-foreground/80 text-sm leading-relaxed max-w-md">{i.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------- GALLERY -------------------- */
+function Gallery() {
+  const story = [
+    { src: g1, alt: "Kedatangan — fasad ruang Cinde (CONTOH)", cap: "Kedatangan" },
+    { src: g5, alt: "Ruang makan yang hangat (CONTOH)", cap: "Ruang" },
+    { src: g3, alt: "Sajian tiba di meja (CONTOH)", cap: "Sajian" },
+    { src: g4, alt: "Kebersamaan keluarga (CONTOH)", cap: "Orang" },
+    { src: g2, alt: "Detail arsitektur & material (CONTOH)", cap: "Arsitektur" },
+    { src: g6, alt: "Momen ngopi & obrolan (CONTOH)", cap: "Momen" },
+  ];
+  const [lb, setLb] = useState<number | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (lb === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLb(null);
+      if (e.key === "ArrowRight") setLb((v) => (v === null ? v : (v + 1) % story.length));
+      if (e.key === "ArrowLeft") setLb((v) => (v === null ? v : (v - 1 + story.length) % story.length));
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeBtnRef.current?.focus();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [lb, story.length]);
+
+  return (
+    <section id="galeri" className="py-24 md:py-32">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-xl">
+            <span className="eyebrow">— Galeri</span>
+            <h2 className="mt-4 text-4xl md:text-5xl lg:text-6xl leading-tight">
+              Cerita visual dari <span className="italic text-accent">ruang-ruang Cinde</span>.
+            </h2>
+          </div>
+          <p className="text-muted-foreground max-w-sm text-sm italic">
+            Kedatangan → orang → suasana → arsitektur → momen. Seluruh foto adalah CONTOH.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+          {story.map((im, i) => (
+            <button
+              key={i}
+              onClick={() => setLb(i)}
+              className={`img-zoom relative rounded-xl overflow-hidden bg-surface aspect-square ${i === 0 || i === 3 ? "md:aspect-[3/4] md:row-span-2" : ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
+              aria-label={`Perbesar foto: ${im.alt}`}
+            >
+              <img src={im.src} alt={im.alt} loading="lazy" className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent opacity-80" />
+              <span className="absolute bottom-3 left-3 md:bottom-4 md:left-4 text-white text-[10px] md:text-xs tracking-[0.25em] uppercase">{im.cap}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {lb !== null && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur flex items-center justify-center p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pratinjau foto"
+          onClick={(e) => { if (e.target === e.currentTarget) setLb(null); }}
+        >
+          <img src={story[lb].src} alt={story[lb].alt} className="max-w-full max-h-full rounded-2xl" />
+          <button
+            ref={closeBtnRef}
+            onClick={() => setLb(null)}
+            className="absolute top-6 right-6 text-white text-2xl w-11 h-11 rounded-full bg-white/10 backdrop-blur hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label="Tutup pratinjau"
+          >
+            ×
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* -------------------- CONTACT -------------------- */
+function Contact() {
+  const paviliun = UNITS[0];
+  return (
+    <section id="kontak" className="py-24 md:py-32 bg-surface">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10 grid md:grid-cols-12 gap-10 md:gap-16">
+        <div className="md:col-span-5">
+          <span className="eyebrow">— Kontak & Kunjungan</span>
+          <h2 className="mt-4 text-4xl md:text-5xl leading-tight">
+            Hubungi ruang yang <span className="italic text-accent">Anda tuju</span>.
+          </h2>
+          <p className="mt-5 text-muted-foreground leading-relaxed">
+            Untuk reservasi meja dan kunjungan keluarga, hubungi Cinde Paviliun.
+            Untuk kemitraan kopi dan grosir, tinggalkan pesan via WhatsApp — tim kami akan mengarahkan Anda ke unit yang sesuai.
+          </p>
+          <div className="mt-8 space-y-3">
+            <a
+              href={`https://wa.me/${CINDE.waNumber}?text=${encodeURIComponent("Halo Cinde, saya ingin bertanya tentang salah satu unit bisnis Anda.")}`}
+              target="_blank" rel="noopener noreferrer"
+              className="btn-accent w-full sm:w-auto"
+            >
+              WhatsApp {CINDE.waDisplay}
+            </a>
+            <a
+              href={CINDE.instagram}
+              target="_blank" rel="noopener noreferrer"
+              className="btn-ghost w-full sm:w-auto"
+            >
+              Instagram {CINDE.instagramHandle}
+            </a>
+          </div>
+        </div>
+
+        <div className="md:col-span-7 space-y-6">
+          {UNITS.map((u) => (
+            <div key={u.id} className="rounded-2xl bg-background border border-border p-6 md:p-7">
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                  <div className="text-[10px] tracking-[0.28em] uppercase text-accent">{u.kicker}</div>
+                  <h3 className="mt-1 text-2xl">{u.name}</h3>
+                </div>
+                <a href={u.cta.href} className="btn-primary !py-2.5 !px-4 text-xs">{u.cta.label}</a>
+              </div>
+              <dl className="mt-5 grid sm:grid-cols-3 gap-4 text-sm">
+                {u.meta.map((m) => (
+                  <div key={m.label}>
+                    <dt className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{m.label}</dt>
+                    <dd className={`mt-1 ${m.value.startsWith("PENDING") ? "italic text-muted-foreground" : "text-foreground"}`}>{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+
+          <div className="rounded-2xl overflow-hidden border border-border aspect-[16/9]">
+            <iframe
+              src="https://www.google.com/maps?q=Jl.+Pahlawan+No.58,+Neglasari,+Cibeunying+Kaler,+Bandung&output=embed"
+              className="w-full h-full"
+              loading="lazy"
+              title={`Peta lokasi ${paviliun.name}`}
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground italic">
+            Peta menampilkan lokasi Cinde Paviliun. Lokasi unit lain menunggu konfirmasi resmi.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------- FOOTER -------------------- */
+function Footer() {
+  return (
+    <footer className="bg-primary text-primary-foreground">
+      <div className="mx-auto max-w-[1240px] px-5 lg:px-10 py-16 md:py-20 grid md:grid-cols-12 gap-10">
+        <div className="md:col-span-5">
+          <div className="flex items-baseline gap-2">
+            <span className="font-serif text-3xl">Cinde</span>
+            <span className="text-[10px] tracking-[0.3em] uppercase text-primary-foreground/70">Bandung</span>
+          </div>
+          <p className="mt-4 text-primary-foreground/80 text-sm leading-relaxed max-w-sm">
+            {CINDE.descriptor} — menaungi paviliun keluarga, kedai kopi, dan sangrai.
+          </p>
+        </div>
+        <div className="md:col-span-4">
+          <div className="text-xs tracking-[0.28em] uppercase text-accent">Unit Bisnis</div>
+          <ul className="mt-4 space-y-2 text-sm">
+            {UNITS.map((u) => (
+              <li key={u.id}>
+                <a href={`#${u.id}`} className="hover:text-accent transition">{u.name}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="md:col-span-3">
+          <div className="text-xs tracking-[0.28em] uppercase text-accent">Kontak</div>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li>
+              <a href={`https://wa.me/${CINDE.waNumber}`} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+                {CINDE.waDisplay}
+              </a>
+            </li>
+            <li>
+              <a href={CINDE.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-accent">
+                {CINDE.instagramHandle}
+              </a>
+            </li>
+            <li className="text-primary-foreground/60 italic">Email: PENDING</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-primary-foreground/15">
+        <div className="mx-auto max-w-[1240px] px-5 lg:px-10 py-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-primary-foreground/60">
+          <span>© {new Date().getFullYear()} Cinde · Bandung, Indonesia.</span>
+          <span>Foto pada situs ini adalah CONTOH — akan diganti dengan foto resmi.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
